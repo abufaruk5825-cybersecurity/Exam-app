@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RolePermission {
+  id         String   @id @default(cuid())
+  role       UserRole
+  permission String
+  createdAt  DateTime @default(now())
+
+  @@unique([role, permission])
+  @@map("role_permissions")
+}
+
+model Institution {
+  id          String       @id @default(cuid())
+  name        String
+  code        String       @unique
+  address     String?
+  website     String?
+  logoUrl     String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  departments Department[]
+  users       User[]
+
+  @@map("institutions")
+}
+
+model Department {
+  id            String      @id @default(cuid())
+  name          String
+  code          String
+  institutionId String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  courses       Course[]
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([code, institutionId])
+  @@map("departments")
+}
+
+model User {
+  id              String         @id @default(cuid())
+  firstName       String
+  lastName        String
+  email           String         @unique
+  password        String
+  role            UserRole       @default(STUDENT)
+  profileImageUrl String?
+  isActive        Boolean        @default(true)
+  isEmailVerified Boolean        @default(false)
+  institutionId   String?
+  lastLoginAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  taughtCourses   Course[]       @relation("InstructorCourses")
+  attempts        ExamAttempt[]  @relation("StudentAttempts")
+  examinations    Examination[]  @relation("ExamCreator")
+  notifications   Notification[]
+  questions       Question[]     @relation("QuestionCreator")
+  gradedResults   Result[]       @relation("GradedBy")
+  securityLogs    SecurityLog[]
+  sessions        UserSession[]
+  institution     Institution?   @relation(fields: [institutionId], references: [id])
+
+  @@map("users")
+}
+
+model Course {
+  id           String        @id @default(cuid())
+  name         String
+  code         String
+  description  String?
+  departmentId String?
+  instructorId String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  instructor   User          @relation("InstructorCourses", fields: [instructorId], references: [id])
+  examinations Examination[]
+  questions    Question[]
+
+  @@map("courses")
+}
+
+model Question {
+  id                   String                @id @default(cuid())
+  type                 QuestionType
+  text                 String
+  options              Json?
+  correctAnswer        String?
+  explanation          String?
+  marks                Float                 @default(1)
+  difficulty           Difficulty            @default(MEDIUM)
+  tags                 String[]              @default([])
+  courseId             String
+  createdById          String
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  attemptAnswers       AttemptAnswer[]
+  examinationQuestions ExaminationQuestion[]
+  course               Course                @relation(fields: [courseId], references: [id])
+  createdBy            User                  @relation("QuestionCreator", fields: [createdById], references: [id])
+
+  @@map("questions")
+}
+
+model Examination {
+  id                    String                @id @default(cuid())
+  title                 String
+  description           String?
+  instructions          String?
+  courseId              String
+  createdById           String
+  startTime             DateTime?
+  endTime               DateTime?
+  durationMinutes       Int                   @default(60)
+  totalMarks            Float                 @default(100)
+  passingMarks          Float                 @default(50)
+  maxAttempts           Int                   @default(1)
+  shuffleQuestions      Boolean               @default(false)
+  shuffleOptions        Boolean               @default(false)
+  showResultImmediately Boolean               @default(false)
+  allowTabSwitch        Boolean               @default(false)
+  requireFullscreen     Boolean               @default(true)
+  status                ExamStatus            @default(DRAFT)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  attempts              ExamAttempt[]
+  questions             ExaminationQuestion[]
+  course                Course                @relation(fields: [courseId], references: [id])
+  createdBy             User                  @relation("ExamCreator", fields: [createdById], references: [id])
+
+  @@map("examinations")
+}
+
+model ExaminationQuestion {
+  id            String      @id @default(cuid())
+  examinationId String
+  questionId    String
+  orderIndex    Int
+  marks         Float?
+  examination   Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  question      Question    @relation(fields: [questionId], references: [id])
+
+  @@unique([examinationId, questionId])
+  @@map("examination_questions")
+}
+
+model ExamAttempt {
+  id              String          @id @default(cuid())
+  examinationId   String
+  studentId       String
+  startedAt       DateTime        @default(now())
+  submittedAt     DateTime?
+  status          AttemptStatus   @default(IN_PROGRESS)
+  ipAddress       String?
+  userAgent       String?
+  tabSwitches     Int             @default(0)
+  fullscreenExits Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  answers         AttemptAnswer[]
+  examination     Examination     @relation(fields: [examinationId], references: [id])
+  student         User            @relation("StudentAttempts", fields: [studentId], references: [id])
+  result          Result?
+
+  @@map("exam_attempts")
+}
+
+model AttemptAnswer {
+  id           String      @id @default(cuid())
+  attemptId    String
+  questionId   String
+  answer       String?
+  isCorrect    Boolean?
+  marksAwarded Float?
+  reviewNote   String?
+  answeredAt   DateTime    @default(now())
+  attempt      ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question     Question    @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, questionId])
+  @@map("attempt_answers")
+}
+
+model Result {
+  id            String      @id @default(cuid())
+  attemptId     String      @unique
+  studentId     String
+  examinationId String
+  totalMarks    Float
+  obtainedMarks Float
+  percentage    Float
+  isPassed      Boolean
+  grade         String?
+  feedback      String?
+  gradedAt      DateTime    @default(now())
+  gradedById    String?
+  attempt       ExamAttempt @relation(fields: [attemptId], references: [id])
+  gradedBy      User?       @relation("GradedBy", fields: [gradedById], references: [id])
+
+  @@map("results")
+}
+
+model SecurityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  ipAddress String
+  userAgent String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("security_logs")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      NotificationType @default(SYSTEM)
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  INSTRUCTOR
+  STUDENT
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  SHORT_ANSWER
+  ESSAY
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  TIMED_OUT
+  ABANDONED
+}
+
+enum NotificationType {
+  EXAM_REMINDER
+  RESULT_PUBLISHED
+  EXAM_PUBLISHED
+  ACCOUNT_ACTIVITY
+  SYSTEM
+}
