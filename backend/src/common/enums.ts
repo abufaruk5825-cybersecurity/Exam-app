@@ -1,0 +1,58 @@
+// ─── Application Enums ────────────────────────────────────────────────────────
+
+export enum UserRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ADMIN = 'ADMIN',
+  INSTRUCTOR = 'INSTRUCTOR',
+  STUDENT = 'STUDENT',
+}
+
+export enum QuestionType {
+  MCQ = 'MCQ',
+  TRUE_FALSE = 'TRUE_FALSE',
+  SHORT_ANSWER = 'SHORT_ANSWER',
+  ESSAY = 'ESSAY',
+}
+
+export enum Difficulty {
+  EASY = 'EASY',
+  MEDIUM = 'MEDIUM',
+  HARD = 'HARD',
+}
+
+export enum ExamStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  ACTIVE = 'ACTIVE',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum AttemptStatus {
+  IN_PROGRESS = 'IN_PROGRESS',
+  SUBMITTED = 'SUBMITTED',
+  TIMED_OUT = 'TIMED_OUT',
+  ABANDONED = 'ABANDONED',
+}
+
+export enum NotificationType {
+  EXAM_REMINDER = 'EXAM_REMINDER',
+  RESULT_PUBLISHED = 'RESULT_PUBLISHED',
+  EXAM_PUBLISHED = 'EXAM_PUBLISHED',
+  ACCOUNT_ACTIVITY = 'ACCOUNT_ACTIVITY',
+  SYSTEM = 'SYSTEM',
+}
+
+export enum SecurityAction {
+  LOGIN = 'LOGIN',
+  LOGOUT = 'LOGOUT',
+  LOGIN_FAILED = 'LOGIN_FAILED',
+  PASSWORD_CHANGE = 'PASSWORD_CHANGE',
+  ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
+  EXAM_STARTED = 'EXAM_STARTED',
+  EXAM_SUBMITTED = 'EXAM_SUBMITTED',
+  TAB_SWITCH = 'TAB_SWITCH',
+  COPY_PASTE_DETECTED = 'COPY_PASTE_DETECTED',
+  FULLSCREEN_EXIT = 'FULLSCREEN_EXIT',
+}
+
