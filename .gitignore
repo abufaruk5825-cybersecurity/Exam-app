@@ -1,0 +1,55 @@
+# ── Dependencies ─────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Build outputs ────────────────────────────────────────────
+dist/
+build/
+out/
+.next/
+
+# ── Environment variables ────────────────────────────────────
+.env
+.env.local
+.env.*.local
+# Keep example files:
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# ── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+# Keep the placeholder:
+!backend/logs/.gitkeep
+
+# ── Uploads ──────────────────────────────────────────────────
+backend/uploads/*
+# Keep the placeholder:
+!backend/uploads/.gitkeep
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editors ──────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── TypeScript ───────────────────────────────────────────────
+*.tsbuildinfo
+
+# ── Tests ────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ── Prisma ───────────────────────────────────────────────────
+# Migrations are committed; lock files are not:
+backend/prisma/migrations/migration_lock.toml
