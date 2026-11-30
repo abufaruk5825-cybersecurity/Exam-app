@@ -1,0 +1,46 @@
+{
+  "name": "online-exam-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OEMS — Online Examination Management System (Monorepo)",
+
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+
+  "scripts": {
+    "─── DEV ────────────────────────────": "",
+    "dev":              "concurrently -n backend,frontend -c cyan,magenta \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
+    "dev:backend":      "npm run dev      --workspace=backend",
+    "dev:frontend":     "npm run dev      --workspace=frontend",
+
+    "─── BUILD ──────────────────────────": "",
+    "build":            "npm run build    --workspace=backend && npm run build --workspace=frontend",
+    "build:backend":    "npm run build    --workspace=backend",
+    "build:frontend":   "npm run build    --workspace=frontend",
+
+    "─── DATABASE ───────────────────────": "",
+    "db:generate":      "npm run db:generate --workspace=backend",
+    "db:migrate":       "npm run db:migrate  --workspace=backend",
+    "db:deploy":        "npm run db:deploy   --workspace=backend",
+    "db:seed":          "npm run db:seed     --workspace=backend",
+    "db:reset":         "npm run db:reset    --workspace=backend",
+    "db:studio":        "npm run db:studio   --workspace=backend",
+    "db:format":        "npm run db:format   --workspace=backend",
+    "db:validate":      "npm run db:validate --workspace=backend",
+
+    "─── CODE QUALITY ───────────────────": "",
+    "lint":             "npm run lint      --workspaces --if-present",
+    "type-check":       "npm run type-check --workspace=backend && npm run type-check --workspace=frontend",
+
+    "─── TEST ───────────────────────────": "",
+    "test":             "npm run test      --workspaces --if-present",
+    "test:backend":     "npm run test      --workspace=backend",
+    "test:coverage":    "npm run test:coverage --workspace=backend"
+  },
+
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
