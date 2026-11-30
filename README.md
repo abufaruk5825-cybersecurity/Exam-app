@@ -92,7 +92,7 @@ Exam-app/
 ### Prerequisites
 - **Node.js**: v18+ or v20+
 - **npm**: v9+
-- **PostgreSQL**: v14+ (running locally on port 5432 or accessible remotely)
+- **PostgreSQL**: v18+ (running locally on port 5432 or accessible remotely)
 
 ### Step-by-Step Installation
 
